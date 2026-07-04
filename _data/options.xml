@@ -12,6 +12,16 @@
     <default_value>0</default_value>
     <relation group_id="vbResponsiveSlider" display_order="99"/>
   </option>
+  <option option_id="vbResponsiveSliderFixedHeight" edit_format="spinbox" data_type="positive_integer" advanced="0">
+    <default_value>450</default_value>
+    <relation group_id="vbResponsiveSlider" display_order="8"/>
+  </option>
+  <option option_id="vbResponsiveSliderHeightMode" edit_format="radio" data_type="string" advanced="0">
+    <edit_format_params>fixed=Fixed height
+average=Average active image heights</edit_format_params>
+    <default_value>fixed</default_value>
+    <relation group_id="vbResponsiveSlider" display_order="7"/>
+  </option>
   <option option_id="vbResponsiveSliderPause" edit_format="onoff" data_type="boolean" advanced="0">
     <default_value>1</default_value>
     <relation group_id="vbResponsiveSlider" display_order="3"/>

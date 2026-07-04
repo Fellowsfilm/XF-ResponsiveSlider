@@ -23,6 +23,18 @@
         "version_string": "1.0.0a0",
         "hash": "e054726e5d04bc3583a2e2e1e60524ee"
     },
+    "option.vbResponsiveSliderFixedHeight.txt": {
+        "global_cache": false,
+        "version_id": 10000300,
+        "version_string": "1.0.3",
+        "hash": "879bfd563493d71e262cfa20b4317709"
+    },
+    "option.vbResponsiveSliderHeightMode.txt": {
+        "global_cache": false,
+        "version_id": 10000300,
+        "version_string": "1.0.3",
+        "hash": "b502a4648ac72e1a5be65c20a8b3cd6f"
+    },
     "option.vbResponsiveSliderPause.txt": {
         "global_cache": false,
         "version_id": 10000010,
@@ -64,6 +76,18 @@
         "version_id": 10000012,
         "version_string": "1.0.0a2",
         "hash": "491b704ea7c1c0ef486b80dc89feddd2"
+    },
+    "option_explain.vbResponsiveSliderFixedHeight.txt": {
+        "global_cache": false,
+        "version_id": 10000300,
+        "version_string": "1.0.3",
+        "hash": "c3f3583f2d95a0a336a44f4d855f6868"
+    },
+    "option_explain.vbResponsiveSliderHeightMode.txt": {
+        "global_cache": false,
+        "version_id": 10000300,
+        "version_string": "1.0.3",
+        "hash": "65a4b145145435a3891a9eea2af38af6"
     },
     "option_explain.vbResponsiveSliderPause.txt": {
         "global_cache": false,

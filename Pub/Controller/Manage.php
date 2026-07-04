@@ -41,13 +41,22 @@ class Manage extends AbstractController
 		return $this->actionDelete();
 	}
 
+	public function actionResponsiveSliderHeight()
+	{
+		return $this->actionHeight();
+	}
+
 	protected function viewSliderManage($editSlide = null, bool $isEdit = false)
 	{
+		$sliderRepo = $this->getSliderRepo();
+
 		$viewParams = [
-			'slides' => $this->getSliderRepo()->findSlides()->fetch(),
+			'slides' => $sliderRepo->findSlides()->fetch(),
 			'editSlide' => $editSlide ?: $this->em()->create('VersoBit\ResponsiveSlider:Slide'),
 			'isEdit' => $isEdit,
-			'sliderRepo' => $this->getSliderRepo()
+			'sliderRepo' => $sliderRepo,
+			'heightSettings' => $sliderRepo->getHeightSettings(),
+			'heightData' => $sliderRepo->getHeightData($sliderRepo->getActiveSlides())
 		];
 
 		return $this->view('VersoBit\ResponsiveSlider:Manage\Index', 'vb_responsive_slider_manage', $viewParams);
@@ -101,6 +110,25 @@ class Manage extends AbstractController
 		$slide->save();
 
 		return $this->redirect($this->buildLink('tools/responsive-slider'), 'Slider saved.');
+	}
+
+	public function actionHeight()
+	{
+		$this->assertPostOnly();
+
+		$input = $this->filter([
+			'height_mode' => 'str',
+			'fixed_height' => 'uint'
+		]);
+
+		$sliderRepo = $this->getSliderRepo();
+
+		$this->repository('XF:Option')->updateOptions([
+			'vbResponsiveSliderHeightMode' => $sliderRepo->normalizeHeightMode($input['height_mode']),
+			'vbResponsiveSliderFixedHeight' => $sliderRepo->normalizeFixedHeight($input['fixed_height'])
+		]);
+
+		return $this->redirect($this->buildLink('tools/responsive-slider'), 'Slider height settings saved.');
 	}
 
 	public function actionDelete()

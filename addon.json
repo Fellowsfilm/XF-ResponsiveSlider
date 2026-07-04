@@ -1,9 +1,9 @@
 {
     "legacy_addon_id": "",
     "title": "[VersoBit] Responsive Slider",
-    "description": "A lightweight, responsive, and customizable slider powered by the ResponsiveSlides.js framework.",
-    "version_id": 10000200,
-    "version_string": "1.0.2",
+    "description": "A lightweight, responsive, and customizable slider with a small dependency-free runtime.",
+    "version_id": 10000400,
+    "version_string": "1.0.4",
     "dev": "VersoBit",
     "dev_url": "https://github.com/VersoBit",
     "faq_url": "",

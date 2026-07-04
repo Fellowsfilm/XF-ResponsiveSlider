@@ -4,12 +4,12 @@
 	<xf:callback class="VersoBit\ResponsiveSlider\Template\Callback\Slider" method="render" />
 </xf:if>
 ]]></template>
-  <template type="public" title="vbResponsiveSlider.less" version_id="10000200" version_string="1.0.2"><![CDATA[.vbRespSlider-container
+  <template type="public" title="vbResponsiveSlider.less" version_id="10000400" version_string="1.0.4"><![CDATA[.vbRespSlider-container
 {
 	margin-bottom: @xf-vbResponsiveSliderCSSContainerMargin;
 	position: relative;
 	width: @xf-vbResponsiveSliderCSSBannerWidth;
-	overflow: hidden;
+	overflow: visible;
 	box-shadow: @xf-vbResponsiveSliderCSSBoxShadow;
 	border-radius: @xf-vbResponsiveSliderCSSBorderRadius;
 	background: @xf-contentBg;
@@ -17,7 +17,15 @@
 
 .vbRespSlider-container:not(.vbRespSlider-container--single)
 {
-	height: @xf-vbResponsiveSliderCSSSlideHeight;
+	height: var(--vbRespSlider-slideHeight, @xf-vbResponsiveSliderCSSSlideHeight);
+	margin-bottom: calc(@xf-vbResponsiveSliderCSSContainerMargin + 34px);
+}
+
+.vbRespSlider-container--heightAverage:not(.vbRespSlider-container--single)
+{
+	aspect-ratio: var(--vbRespSlider-slideAspectRatio, 16 / 7);
+	height: auto;
+	min-height: 160px;
 }
 
 .vbRespSlider,
@@ -39,6 +47,11 @@
 	border-radius: inherit;
 }
 
+.vbRespSlider--ready
+{
+	touch-action: pan-y;
+}
+
 .vbRespSlider-slide
 {
 	-webkit-backface-visibility: hidden;
@@ -53,6 +66,27 @@
 {
 	position: relative;
 	display: block;
+}
+
+.vbRespSlider--ready .vbRespSlider-slide
+{
+	display: block;
+	position: absolute;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity var(--vbRespSlider-transitionSpeed, 500ms) ease-in-out, visibility 0s linear var(--vbRespSlider-transitionSpeed, 500ms);
+	z-index: 1;
+}
+
+.vbRespSlider--ready .vbRespSlider-slide--active
+{
+	position: relative;
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transition-delay: 0s;
+	z-index: 2;
 }
 
 .vbRespSlider-container--single .vbRespSlider-slide
@@ -81,6 +115,8 @@
 	object-fit: cover;
 	border: 0;
 	border-radius: inherit;
+	-webkit-user-drag: none;
+	user-select: none;
 }
 
 .vbRespSlider-container--single .vbRespSlider-image
@@ -89,17 +125,255 @@
 	object-fit: contain;
 }
 
+.vbRespSlider-dots
+{
+	position: absolute;
+	z-index: 20;
+	left: 50%;
+	bottom: -27px;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: center;
+	list-style: none;
+	margin: 0;
+	padding: 7px 9px;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 999px;
+	background: rgba(16, 18, 20, 0.5);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+	transform: translateX(-50%);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+}
+
+.vbRespSlider-dots li
+{
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+}
+
+.vbRespSlider-dot
+{
+	display: block;
+	width: 8px;
+	height: 8px;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.62);
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+	color: transparent;
+	cursor: pointer;
+	font-size: 0;
+	overflow: hidden;
+	transition: width 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.vbRespSlider-dot:hover,
+.vbRespSlider-dot:focus
+{
+	background: rgba(255, 255, 255, 0.9);
+	transform: scale(1.12);
+}
+
+.vbRespSlider-dot:focus,
+.vbRespSlider-nav:focus
+{
+	outline: 2px solid rgba(255, 255, 255, 0.92);
+	outline-offset: 3px;
+}
+
+.vbRespSlider-dot[aria-current="true"]
+{
+	width: 22px;
+	background: #fff;
+	transform: none;
+}
+
+.vbRespSlider-nav
+{
+	position: absolute;
+	z-index: 21;
+	top: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.24);
+	border-radius: 50%;
+	background: rgba(16, 18, 20, 0.38);
+	box-shadow: 0 12px 34px rgba(0, 0, 0, 0.24);
+	color: #fff;
+	cursor: pointer;
+	font-size: 0;
+	text-decoration: none;
+	transform: translateY(-50%);
+	transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+}
+
+.vbRespSlider-nav:hover,
+.vbRespSlider-nav:focus
+{
+	background: rgba(16, 18, 20, 0.62);
+	border-color: rgba(255, 255, 255, 0.42);
+	text-decoration: none;
+	transform: translateY(-50%) scale(1.04);
+}
+
+.vbRespSlider-nav:before
+{
+	content: "";
+	display: block;
+	width: 11px;
+	height: 11px;
+	border-top: 2px solid currentColor;
+	border-right: 2px solid currentColor;
+}
+
+.vbRespSlider-nav--prev
+{
+	left: 14px;
+}
+
+.vbRespSlider-nav--prev:before
+{
+	transform: translateX(2px) rotate(-135deg);
+}
+
+.vbRespSlider-nav--next
+{
+	right: 14px;
+}
+
+.vbRespSlider-nav--next:before
+{
+	transform: translateX(-2px) rotate(45deg);
+}
+
 @media (max-width: @xf-responsiveMedium)
 {
-	.vbRespSlider-container:not(.vbRespSlider-container--single)
+	.vbRespSlider-container--heightFixed:not(.vbRespSlider-container--single)
 	{
 		height: 52vw;
 		min-height: 210px;
-		max-height: @xf-vbResponsiveSliderCSSSlideHeight;
+		max-height: var(--vbRespSlider-slideHeight, @xf-vbResponsiveSliderCSSSlideHeight);
+	}
+
+	.vbRespSlider-container--heightAverage:not(.vbRespSlider-container--single)
+	{
+		min-height: 210px;
+	}
+
+	.vbRespSlider-dots
+	{
+		bottom: -26px;
+		gap: 7px;
+		padding: 6px 8px;
+	}
+
+	.vbRespSlider-nav
+	{
+		width: 36px;
+		height: 36px;
+	}
+
+	.vbRespSlider-nav--prev
+	{
+		left: 10px;
+	}
+
+	.vbRespSlider-nav--next
+	{
+		right: 10px;
 	}
 }
 ]]></template>
-  <template type="public" title="vbResponsiveSliderManage.less" version_id="10000100" version_string="1.0.1"><![CDATA[.vbResponsiveSliderManage-list
+  <template type="public" title="vbResponsiveSlider_render" version_id="10000400" version_string="1.0.4"><![CDATA[<xf:css src="vbResponsiveSlider.less" />
+
+<xf:if is="$slideCount > 1">
+	<xf:js src="VersoBit/vbResponsiveSlider.js" min="true" />
+</xf:if>
+
+<div class="vbRespSlider-container{{ $slideCount == 1 ? ' vbRespSlider-container--single' : '' }}{{ $sliderHeight.effective_mode == 'average' ? ' vbRespSlider-container--heightAverage' : ' vbRespSlider-container--heightFixed' }}" style="{$sliderHeight.style}">
+	<xf:if is="$xf.options.vbResponsiveSliderExtraInjection">
+		<xf:include template="vbResponsiveSlider_extra" />
+		<xf:css src="vbResponsiveSlider_extra.less" />
+	</xf:if>
+
+	<xf:if is="$slideCount == 1">
+		<xf:foreach loop="$slides" value="$slide">
+			<xf:if is="$slide.link_url">
+				<xf:if is="$slide.open_new_window">
+					<a class="vbRespSlider-link" href="{$slide.link_url}" target="_blank" rel="noopener">
+						<xf:include template="vbResponsiveSlider_slide_image" />
+					</a>
+				<xf:else />
+					<a class="vbRespSlider-link" href="{$slide.link_url}">
+						<xf:include template="vbResponsiveSlider_slide_image" />
+					</a>
+				</xf:if>
+			<xf:else />
+				<span class="vbRespSlider-link">
+					<xf:include template="vbResponsiveSlider_slide_image" />
+				</span>
+			</xf:if>
+		</xf:foreach>
+	<xf:else />
+		<ul class="vbRespSlider"
+			data-vb-responsive-slider="1"
+			data-auto="{{ $xf.options.vbResponsiveSliderAutoRotate ? '1' : '0' }}"
+			data-speed="{$xf.options.vbResponsiveSliderAnimationSpeed}"
+			data-timeout="{$xf.options.vbResponsiveSliderTransitionDelay}"
+			data-random="{{ $xf.options.vbResponsiveSliderRandomizeSlides ? '1' : '0' }}"
+			data-pause="{{ $xf.options.vbResponsiveSliderPause ? '1' : '0' }}">
+			<xf:foreach loop="$slides" value="$slide">
+				<li class="vbRespSlider-slide">
+					<xf:if is="$slide.link_url">
+						<xf:if is="$slide.open_new_window">
+							<a class="vbRespSlider-link" href="{$slide.link_url}" target="_blank" rel="noopener">
+								<xf:include template="vbResponsiveSlider_slide_image" />
+							</a>
+						<xf:else />
+							<a class="vbRespSlider-link" href="{$slide.link_url}">
+								<xf:include template="vbResponsiveSlider_slide_image" />
+							</a>
+						</xf:if>
+					<xf:else />
+						<span class="vbRespSlider-link">
+							<xf:include template="vbResponsiveSlider_slide_image" />
+						</span>
+					</xf:if>
+				</li>
+			</xf:foreach>
+		</ul>
+	</xf:if>
+</div>
+]]></template>
+  <template type="public" title="vbResponsiveSlider_slide_image" version_id="10000100" version_string="1.0.1"><![CDATA[<picture class="vbRespSlider-picture">
+	<xf:if is="$sliderRepo.getSlideSrcset($slide)">
+		<img class="vbRespSlider-image"
+			src="{$sliderRepo.getSlideImageUrl($slide)}"
+			srcset="{$sliderRepo.getSlideSrcset($slide)}"
+			sizes="{$sliderRepo.getSlideSizes()}"
+			alt="{{ $slide.alt_text ?: $slide.title }}"
+			loading="{{ $slideCount == 1 ? 'eager' : 'lazy' }}"
+			decoding="async" />
+	<xf:else />
+		<img class="vbRespSlider-image"
+			src="{$sliderRepo.getSlideImageUrl($slide)}"
+			alt="{{ $slide.alt_text ?: $slide.title }}"
+			loading="{{ $slideCount == 1 ? 'eager' : 'lazy' }}"
+			decoding="async" />
+	</xf:if>
+</picture>
+]]></template>
+  <template type="public" title="vbResponsiveSliderManage.less" version_id="10000300" version_string="1.0.3"><![CDATA[.vbResponsiveSliderManage-list
 {
 	display: grid;
 	gap: @xf-paddingMedium;
@@ -145,6 +419,18 @@
 	justify-content: flex-end;
 }
 
+.vbResponsiveSliderManage-heightStatus
+{
+	display: inline-flex;
+	align-items: center;
+	min-height: 34px;
+	padding: 6px 10px;
+	border: @xf-borderSize solid @xf-borderColor;
+	border-radius: @xf-borderRadiusMedium;
+	background: @xf-contentAltBg;
+	color: @xf-textColorDimmed;
+}
+
 @media (max-width: @xf-responsiveMedium)
 {
 	.vbResponsiveSliderManage-slide
@@ -158,98 +444,39 @@
 	}
 }
 ]]></template>
-  <template type="public" title="vbResponsiveSlider_extra" version_id="10000010" version_string="1.0.0a0"><![CDATA[]]></template>
-  <template type="public" title="vbResponsiveSlider_extra.less" version_id="10000011" version_string="1.0.0a1"><![CDATA[]]></template>
-  <template type="public" title="vbResponsiveSlider_render" version_id="10000100" version_string="1.0.1"><![CDATA[<xf:css src="vbResponsiveSlider.less" />
-
-<xf:if is="$slideCount > 1">
-	<xf:js src="VersoBit/responsiveslides.js" min="true" />
-	<xf:js>
-		jQuery(function($)
-		{
-			$('.vbRespSlider').responsiveSlides({
-				auto: <xf:if is="$xf.options.vbResponsiveSliderAutoRotate">true<xf:else />false</xf:if>,
-				speed: {$xf.options.vbResponsiveSliderAnimationSpeed},
-				timeout: {$xf.options.vbResponsiveSliderTransitionDelay},
-				random: <xf:if is="$xf.options.vbResponsiveSliderRandomizeSlides">true<xf:else />false</xf:if>,
-				pause: <xf:if is="$xf.options.vbResponsiveSliderPause">true<xf:else />false</xf:if>,
-				pauseControls: true,
-				pager: false,
-				nav: false
-			});
-		});
-	</xf:js>
-</xf:if>
-
-<div class="vbRespSlider-container{{ $slideCount == 1 ? ' vbRespSlider-container--single' : '' }}">
-	<xf:if is="$xf.options.vbResponsiveSliderExtraInjection">
-		<xf:include template="vbResponsiveSlider_extra" />
-		<xf:css src="vbResponsiveSlider_extra.less" />
-	</xf:if>
-
-	<xf:if is="$slideCount == 1">
-		<xf:foreach loop="$slides" value="$slide">
-			<xf:if is="$slide.link_url">
-				<xf:if is="$slide.open_new_window">
-					<a class="vbRespSlider-link" href="{$slide.link_url}" target="_blank" rel="noopener">
-						<xf:include template="vbResponsiveSlider_slide_image" />
-					</a>
-				<xf:else />
-					<a class="vbRespSlider-link" href="{$slide.link_url}">
-						<xf:include template="vbResponsiveSlider_slide_image" />
-					</a>
-				</xf:if>
-			<xf:else />
-				<span class="vbRespSlider-link">
-					<xf:include template="vbResponsiveSlider_slide_image" />
-				</span>
-			</xf:if>
-		</xf:foreach>
-	<xf:else />
-		<ul class="vbRespSlider">
-			<xf:foreach loop="$slides" value="$slide">
-				<li class="vbRespSlider-slide">
-					<xf:if is="$slide.link_url">
-						<xf:if is="$slide.open_new_window">
-							<a class="vbRespSlider-link" href="{$slide.link_url}" target="_blank" rel="noopener">
-								<xf:include template="vbResponsiveSlider_slide_image" />
-							</a>
-						<xf:else />
-							<a class="vbRespSlider-link" href="{$slide.link_url}">
-								<xf:include template="vbResponsiveSlider_slide_image" />
-							</a>
-						</xf:if>
-					<xf:else />
-						<span class="vbRespSlider-link">
-							<xf:include template="vbResponsiveSlider_slide_image" />
-						</span>
-					</xf:if>
-				</li>
-			</xf:foreach>
-		</ul>
-	</xf:if>
-</div>
-]]></template>
-  <template type="public" title="vbResponsiveSlider_slide_image" version_id="10000100" version_string="1.0.1"><![CDATA[<picture class="vbRespSlider-picture">
-	<xf:if is="$sliderRepo.getSlideSrcset($slide)">
-		<img class="vbRespSlider-image"
-			src="{$sliderRepo.getSlideImageUrl($slide)}"
-			srcset="{$sliderRepo.getSlideSrcset($slide)}"
-			sizes="{$sliderRepo.getSlideSizes()}"
-			alt="{{ $slide.alt_text ?: $slide.title }}"
-			loading="{{ $slideCount == 1 ? 'eager' : 'lazy' }}"
-			decoding="async" />
-	<xf:else />
-		<img class="vbRespSlider-image"
-			src="{$sliderRepo.getSlideImageUrl($slide)}"
-			alt="{{ $slide.alt_text ?: $slide.title }}"
-			loading="{{ $slideCount == 1 ? 'eager' : 'lazy' }}"
-			decoding="async" />
-	</xf:if>
-</picture>
-]]></template>
-  <template type="public" title="vb_responsive_slider_manage" version_id="10000100" version_string="1.0.1"><![CDATA[<xf:title>Responsive slider</xf:title>
+  <template type="public" title="vb_responsive_slider_manage" version_id="10000300" version_string="1.0.3"><![CDATA[<xf:title>Responsive slider</xf:title>
 <xf:css src="vbResponsiveSliderManage.less" />
+
+<xf:form action="{{ link('tools/responsive-slider/height') }}" class="block">
+	<div class="block-container">
+		<h2 class="block-header">Slider height</h2>
+		<div class="block-body">
+			<xf:radiorow name="height_mode" value="{$heightSettings.mode}"
+				label="Height calculation"
+				explain="Choose whether the slider uses one fixed height, or calculates an average height from active slide image dimensions.">
+				<xf:option value="fixed">Fixed height</xf:option>
+				<xf:option value="average">Average active image heights</xf:option>
+			</xf:radiorow>
+
+			<xf:numberboxrow name="fixed_height" value="{$heightSettings.fixed_height}" min="120" max="1200" step="10"
+				label="Fixed height"
+				explain="Pixel height used by fixed mode, and as the fallback if average mode has no active image dimensions." />
+
+			<xf:formrow label="Current applied height">
+				<div class="vbResponsiveSliderManage-heightStatus">
+					<xf:if is="$heightData.effective_mode == 'average'">
+						Average: {$heightData.average_height}px per {$heightData.average_base_width}px of slider width from {$heightData.average_slide_count} active slides.
+					<xf:elseif is="$heightData.mode == 'average'" />
+						Average mode is selected, but no active slide dimensions are available. The slider is using the {$heightData.fixed_height}px fixed fallback.
+					<xf:else />
+						Fixed: {$heightData.fixed_height}px.
+					</xf:if>
+				</div>
+			</xf:formrow>
+		</div>
+		<xf:submitrow submit="Save height settings" />
+	</div>
+</xf:form>
 
 <xf:if is="$slides.count()">
 	<div class="block">
@@ -326,4 +553,6 @@
 	</div>
 </xf:form>
 ]]></template>
+  <template type="public" title="vbResponsiveSlider_extra" version_id="10000010" version_string="1.0.0a0"><![CDATA[]]></template>
+  <template type="public" title="vbResponsiveSlider_extra.less" version_id="10000011" version_string="1.0.0a1"><![CDATA[]]></template>
 </templates>

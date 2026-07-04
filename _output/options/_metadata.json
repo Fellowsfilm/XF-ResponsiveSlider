@@ -8,6 +8,12 @@
     "vbResponsiveSliderExtraInjection.json": {
         "hash": "abfedc58cde887d5e30e1ffb805b456d"
     },
+    "vbResponsiveSliderFixedHeight.json": {
+        "hash": "cdaa2f5fb5dd1fbb85583cdce2d45181"
+    },
+    "vbResponsiveSliderHeightMode.json": {
+        "hash": "2ac4fd3c17b7b8309e147efcab35ae44"
+    },
     "vbResponsiveSliderPause.json": {
         "hash": "d5db33deef702c8fe04e1d4f41ef2f37"
     },

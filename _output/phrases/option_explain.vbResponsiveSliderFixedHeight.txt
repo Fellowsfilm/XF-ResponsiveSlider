@@ -1,0 +1,1 @@
+Pixel height used by fixed mode, and as the fallback if average mode has no active image dimensions.

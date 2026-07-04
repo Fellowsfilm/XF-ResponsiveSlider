@@ -1,25 +1,10 @@
 <xf:css src="vbResponsiveSlider.less" />
 
 <xf:if is="$slideCount > 1">
-	<xf:js src="VersoBit/responsiveslides.js" min="true" />
-	<xf:js>
-		jQuery(function($)
-		{
-			$('.vbRespSlider').responsiveSlides({
-				auto: <xf:if is="$xf.options.vbResponsiveSliderAutoRotate">true<xf:else />false</xf:if>,
-				speed: {$xf.options.vbResponsiveSliderAnimationSpeed},
-				timeout: {$xf.options.vbResponsiveSliderTransitionDelay},
-				random: <xf:if is="$xf.options.vbResponsiveSliderRandomizeSlides">true<xf:else />false</xf:if>,
-				pause: <xf:if is="$xf.options.vbResponsiveSliderPause">true<xf:else />false</xf:if>,
-				pauseControls: true,
-				pager: false,
-				nav: false
-			});
-		});
-	</xf:js>
+	<xf:js src="VersoBit/vbResponsiveSlider.js" min="true" />
 </xf:if>
 
-<div class="vbRespSlider-container{{ $slideCount == 1 ? ' vbRespSlider-container--single' : '' }}">
+<div class="vbRespSlider-container{{ $slideCount == 1 ? ' vbRespSlider-container--single' : '' }}{{ $sliderHeight.effective_mode == 'average' ? ' vbRespSlider-container--heightAverage' : ' vbRespSlider-container--heightFixed' }}" style="{$sliderHeight.style}">
 	<xf:if is="$xf.options.vbResponsiveSliderExtraInjection">
 		<xf:include template="vbResponsiveSlider_extra" />
 		<xf:css src="vbResponsiveSlider_extra.less" />
@@ -44,7 +29,13 @@
 			</xf:if>
 		</xf:foreach>
 	<xf:else />
-		<ul class="vbRespSlider">
+		<ul class="vbRespSlider"
+			data-vb-responsive-slider="1"
+			data-auto="{{ $xf.options.vbResponsiveSliderAutoRotate ? '1' : '0' }}"
+			data-speed="{$xf.options.vbResponsiveSliderAnimationSpeed}"
+			data-timeout="{$xf.options.vbResponsiveSliderTransitionDelay}"
+			data-random="{{ $xf.options.vbResponsiveSliderRandomizeSlides ? '1' : '0' }}"
+			data-pause="{{ $xf.options.vbResponsiveSliderPause ? '1' : '0' }}">
 			<xf:foreach loop="$slides" value="$slide">
 				<li class="vbRespSlider-slide">
 					<xf:if is="$slide.link_url">

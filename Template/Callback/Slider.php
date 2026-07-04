@@ -19,7 +19,8 @@ class Slider
 		return $templater->renderTemplate('public:vbResponsiveSlider_render', [
 			'slides' => $slides,
 			'slideCount' => count($slides),
-			'sliderRepo' => $repo
+			'sliderRepo' => $repo,
+			'sliderHeight' => $repo->getHeightData($slides)
 		]);
 	}
 }

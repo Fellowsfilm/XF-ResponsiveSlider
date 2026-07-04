@@ -1,0 +1,1 @@
+Choose whether the slider uses one fixed height or calculates an average height from active slide image dimensions.

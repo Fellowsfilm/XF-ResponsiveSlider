@@ -1,6 +1,6 @@
 # [VersoBit] Responsive Slider
 
-A lightweight ResponsiveSlides.js powered slider for XenForo forums, with public slide management, responsive image variants, and widget rendering.
+A lightweight responsive slider for XenForo forums, with public slide management, responsive image variants, widget rendering, and a small dependency-free runtime.
 
 ## Requirements
 
@@ -10,7 +10,7 @@ A lightweight ResponsiveSlides.js powered slider for XenForo forums, with public
 ## What it does
 
 - Adds a `[VersoBit] Responsive Slider` widget, installed by default at `forum_overview_top`.
-- Renders active slides through ResponsiveSlides.js when more than one slide is available.
+- Renders active multi-slide banners through a small dependency-free slider runtime with cacheable initialization, semantic controls, reduced-motion handling, and touch swipe support.
 - Displays a single slide without loading the slider JavaScript.
 - Supports slide titles, image alt text, link URLs, new-window links, display ordering, and active/disabled state.
 - Stores uploaded slide images in `data://pub-data/slider` with randomized filenames.
@@ -30,6 +30,8 @@ A lightweight ResponsiveSlides.js powered slider for XenForo forums, with public
 | Animation Speed | Transition speed in milliseconds. |
 | Transition Delay | Delay in milliseconds before moving to the next slide. Automatic rotation must be enabled. |
 | Randomize Slides | Randomizes slide order on render. |
+| Slider Height Calculation | Chooses fixed height or an average based on active slide image dimensions. |
+| Fixed Slider Height | Pixel height used by fixed mode and as the average-mode fallback. |
 | Enable Custom HTML/CSS Injection | Includes the extra slider HTML and LESS templates inside the slider frame. |
 
 ## Style properties
@@ -57,6 +59,8 @@ tools/responsive-slider
 
 Each slide requires an uploaded image before it can be saved. If image alt text is left blank, the slide title is used as the fallback alt text.
 
+The same page includes slider height controls. Fixed mode uses the configured pixel height. Average mode calculates the slider aspect ratio from active slide image dimensions and falls back to the fixed height when no active dimensions are available.
+
 ## Installation
 
 Upload the contents of the release zip's `upload/` directory to the XenForo installation root, then install or upgrade `[VersoBit] Responsive Slider` from the XenForo Admin control panel.
@@ -71,7 +75,7 @@ This is the development package repo for:
 /src/addons/VersoBit/ResponsiveSlider
 ```
 
-Build output includes bundled JavaScript from `_files/js/VersoBit/` as configured by `build.json`.
+Build output includes bundled JavaScript from `_files/js/VersoBit/` as configured by `build.json`. The slider runtime is kept small and ships as `vbResponsiveSlider.min.js`.
 
 ## Uninstall behavior
 

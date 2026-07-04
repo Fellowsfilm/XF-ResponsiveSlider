@@ -5,14 +5,14 @@
         "hash": "36c4fb0284a2a00e4169db212e81f3eb"
     },
     "public/vbResponsiveSlider.less": {
-        "version_id": 10000200,
-        "version_string": "1.0.2",
-        "hash": "d5e574cd90549e3064dd126e9b034b89"
+        "version_id": 10000400,
+        "version_string": "1.0.4",
+        "hash": "6cb844835b1840308e022fadecda32ba"
     },
     "public/vbResponsiveSlider_render.html": {
-        "version_id": 10000100,
-        "version_string": "1.0.1",
-        "hash": "a8ba53660b58e751c12f8ff0dacd000f"
+        "version_id": 10000400,
+        "version_string": "1.0.4",
+        "hash": "01656aaf16d07fedf0060296a8216cb4"
     },
     "public/vbResponsiveSlider_slide_image.html": {
         "version_id": 10000100,
@@ -20,14 +20,14 @@
         "hash": "5e8b0377f2a37cf877fecec12de39f6c"
     },
     "public/vbResponsiveSliderManage.less": {
-        "version_id": 10000100,
-        "version_string": "1.0.1",
-        "hash": "d21b06b931287ab6e08a9ad30e3b8ee9"
+        "version_id": 10000300,
+        "version_string": "1.0.3",
+        "hash": "efe8ca4161b7c3c80130e42aae28ea22"
     },
     "public/vb_responsive_slider_manage.html": {
-        "version_id": 10000100,
-        "version_string": "1.0.1",
-        "hash": "114e5882615273a11f2ac16c6b9ffd5c"
+        "version_id": 10000300,
+        "version_string": "1.0.3",
+        "hash": "6581ef275bdb20de6c13a9c0c15ad2b3"
     },
     "public/vbResponsiveSlider_extra.html": {
         "version_id": 10000010,

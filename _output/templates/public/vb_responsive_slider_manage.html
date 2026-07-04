@@ -1,6 +1,37 @@
 <xf:title>Responsive slider</xf:title>
 <xf:css src="vbResponsiveSliderManage.less" />
 
+<xf:form action="{{ link('tools/responsive-slider/height') }}" class="block">
+	<div class="block-container">
+		<h2 class="block-header">Slider height</h2>
+		<div class="block-body">
+			<xf:radiorow name="height_mode" value="{$heightSettings.mode}"
+				label="Height calculation"
+				explain="Choose whether the slider uses one fixed height, or calculates an average height from active slide image dimensions.">
+				<xf:option value="fixed">Fixed height</xf:option>
+				<xf:option value="average">Average active image heights</xf:option>
+			</xf:radiorow>
+
+			<xf:numberboxrow name="fixed_height" value="{$heightSettings.fixed_height}" min="120" max="1200" step="10"
+				label="Fixed height"
+				explain="Pixel height used by fixed mode, and as the fallback if average mode has no active image dimensions." />
+
+			<xf:formrow label="Current applied height">
+				<div class="vbResponsiveSliderManage-heightStatus">
+					<xf:if is="$heightData.effective_mode == 'average'">
+						Average: {$heightData.average_height}px per {$heightData.average_base_width}px of slider width from {$heightData.average_slide_count} active slides.
+					<xf:elseif is="$heightData.mode == 'average'" />
+						Average mode is selected, but no active slide dimensions are available. The slider is using the {$heightData.fixed_height}px fixed fallback.
+					<xf:else />
+						Fixed: {$heightData.fixed_height}px.
+					</xf:if>
+				</div>
+			</xf:formrow>
+		</div>
+		<xf:submitrow submit="Save height settings" />
+	</div>
+</xf:form>
+
 <xf:if is="$slides.count()">
 	<div class="block">
 		<div class="block-container">

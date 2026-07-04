@@ -4,6 +4,8 @@
   <phrase title="option.vbResponsiveSliderAnimationSpeed" version_id="10000010" version_string="1.0.0a0"><![CDATA[Animation Speed]]></phrase>
   <phrase title="option.vbResponsiveSliderAutoRotate" version_id="10000010" version_string="1.0.0a0"><![CDATA[Automatic Rotation]]></phrase>
   <phrase title="option.vbResponsiveSliderExtraInjection" version_id="10000010" version_string="1.0.0a0"><![CDATA[Enable Custom HTML/CSS Injection]]></phrase>
+  <phrase title="option.vbResponsiveSliderFixedHeight" version_id="10000300" version_string="1.0.3"><![CDATA[Fixed Slider Height]]></phrase>
+  <phrase title="option.vbResponsiveSliderHeightMode" version_id="10000300" version_string="1.0.3"><![CDATA[Slider Height Calculation]]></phrase>
   <phrase title="option.vbResponsiveSliderPause" version_id="10000010" version_string="1.0.0a0"><![CDATA[Pause automatic transitions on hover.]]></phrase>
   <phrase title="option.vbResponsiveSliderRandomizeSlides" version_id="10000010" version_string="1.0.0a0"><![CDATA[Randomize Slides]]></phrase>
   <phrase title="option.vbResponsiveSliderStatus" version_id="10000012" version_string="1.0.0a2"><![CDATA[Enable Responsive Slider]]></phrase>
@@ -12,6 +14,8 @@
   <phrase title="option_explain.vbResponsiveSliderAutoRotate" version_id="10000010" version_string="1.0.0a0"><![CDATA[Enable or disable the sliders automatic rotation.]]></phrase>
   <phrase title="option_explain.vbResponsiveSliderExtraInjection" version_id="10000012" version_string="1.0.0a2"><![CDATA[Inject custom CSS/HTML into the slider frame. (useful for fixed position banners)</br>
 <i>Add HTML/CSS to templates: 'vbResponsiveSlider_extra' & 'vbResponsiveSlider_extra.less'</i>]]></phrase>
+  <phrase title="option_explain.vbResponsiveSliderFixedHeight" version_id="10000300" version_string="1.0.3"><![CDATA[Pixel height used by fixed mode, and as the fallback if average mode has no active image dimensions.]]></phrase>
+  <phrase title="option_explain.vbResponsiveSliderHeightMode" version_id="10000300" version_string="1.0.3"><![CDATA[Choose whether the slider uses one fixed height or calculates an average height from active slide image dimensions.]]></phrase>
   <phrase title="option_explain.vbResponsiveSliderPause" version_id="10000010" version_string="1.0.0a0"><![CDATA[Enable or disable automatic transitions on mouse hover.]]></phrase>
   <phrase title="option_explain.vbResponsiveSliderRandomizeSlides" version_id="10000010" version_string="1.0.0a0"><![CDATA[Enable or disable slide randomization.]]></phrase>
   <phrase title="option_explain.vbResponsiveSliderStatus" version_id="10000012" version_string="1.0.0a2"><![CDATA[Toggle display of the slider.]]></phrase>

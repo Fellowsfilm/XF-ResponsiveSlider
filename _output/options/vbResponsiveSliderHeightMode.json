@@ -1,0 +1,12 @@
+{
+    "edit_format": "radio",
+    "edit_format_params": "fixed=Fixed height\naverage=Average active image heights",
+    "data_type": "string",
+    "sub_options": [],
+    "validation_class": "",
+    "validation_method": "",
+    "default_value": "fixed",
+    "relations": {
+        "vbResponsiveSlider": 7
+    }
+}
