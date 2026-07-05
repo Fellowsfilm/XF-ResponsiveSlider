@@ -5,9 +5,9 @@
         "hash": "36c4fb0284a2a00e4169db212e81f3eb"
     },
     "public/vbResponsiveSlider.less": {
-        "version_id": 10000400,
-        "version_string": "1.0.4",
-        "hash": "6cb844835b1840308e022fadecda32ba"
+        "version_id": 10000500,
+        "version_string": "1.0.5",
+        "hash": "5d2a0bcc5c3e2bed97b673872039d8d2"
     },
     "public/vbResponsiveSlider_render.html": {
         "version_id": 10000400,
@@ -38,5 +38,15 @@
         "version_id": 10000011,
         "version_string": "1.0.0a1",
         "hash": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "public/vbResponsiveSlider_sv_bbcode_slider.html": {
+        "version_id": 10000500,
+        "version_string": "1.0.5",
+        "hash": "10290193cb5d82f0342667c1f21026ad"
+    },
+    "public/vbResponsiveSlider_sv_bbcode_slide.html": {
+        "version_id": 10000500,
+        "version_string": "1.0.5",
+        "hash": "64179b42f5b43aaf252127e30251fa7c"
     }
 }

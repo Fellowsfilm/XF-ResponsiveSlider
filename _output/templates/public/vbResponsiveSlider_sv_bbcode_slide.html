@@ -1,0 +1,28 @@
+<div class="vbRespSlider-bbCodeSlide">
+	<xf:if is="$slideOptions.title is not empty">
+		<div class="vbRespSlider-slideTitle vbRespSlider-slideTitle--{$slideOptions.title_align}{{ $slideOptions.title_align_vertical ? ' vbRespSlider-slideTitle--' . $slideOptions.title_align_vertical : '' }}">
+			{$slideOptions.title}
+		</div>
+	</xf:if>
+
+	<xf:if is="$slideOptions.attachment_params">
+		<div class="vbRespSlider-bbCodeAttachment {{ $slideOptions.attachment_full ? 'vbRespSlider-bbCodeAttachment--full' : '' }}">
+			<xf:if is="$slideOptions.attachment_params.valid && $slideOptions.attachment_params.attachment.canView()">
+				<xf:set var="$attachment" value="{$slideOptions.attachment_params.attachment}" />
+				<img src="{{ link('attachments', $attachment) }}" alt="{$attachment.filename}" loading="lazy" decoding="async" />
+			<xf:else />
+				<div class="vbRespSlider-bbCodeAttachmentError">
+					<xf:if is="!$slideOptions.attachment_params.valid">
+						{{ phrase('sv_bbcode_invalid_attachment') }}
+					<xf:else />
+						{{ phrase('sv_bbcode_you_may_not_view_this_attachment') }}
+					</xf:if>
+				</div>
+			</xf:if>
+		</div>
+	<xf:else />
+		<div class="vbRespSlider-bbCodeContent">
+			{$slide.content}
+		</div>
+	</xf:if>
+</div>

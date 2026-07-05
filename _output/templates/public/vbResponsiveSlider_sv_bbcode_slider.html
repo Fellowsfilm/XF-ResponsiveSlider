@@ -1,0 +1,36 @@
+<xf:css src="vbResponsiveSlider.less" />
+
+<xf:set var="$slideCount" value="{{ count($slides) }}" />
+
+<xf:if is="$slideCount > 1">
+	<xf:js src="VersoBit/vbResponsiveSlider.js" min="true" />
+</xf:if>
+
+<div class="vbRespSlider-container vbRespSlider-container--bbCode vbRespSlider-container--{$options.block_align}{{ $slideCount == 1 ? ' vbRespSlider-container--single' : ' vbRespSlider-container--heightAverage' }}"
+	style="{{ $options.width ? 'max-width: ' . $options.width . $options.width_type . ';' : '' }}"
+	data-tab-container-id="{$containerId}"
+	id="{$containerId}">
+	<xf:if is="$slideCount == 1">
+		<xf:foreach loop="$slides" value="$slide">
+			<xf:set var="$slideOptions" value="{$slide.options}" />
+			<xf:include template="vbResponsiveSlider_sv_bbcode_slide" />
+		</xf:foreach>
+	<xf:else />
+		<ul class="vbRespSlider"
+			data-vb-responsive-slider="1"
+			data-height-mode="image-average"
+			data-auto="{{ $options.autoplay ? '1' : '0' }}"
+			data-speed="500"
+			data-timeout="{$options.interval|for_attr}"
+			data-random="0"
+			data-pause="1"
+			data-swipe="{{ $options.allow_touch ? '1' : '0' }}">
+			<xf:foreach loop="$slides" value="$slide">
+				<xf:set var="$slideOptions" value="{$slide.options}" />
+				<li class="vbRespSlider-slide" data-tab-id="{$slide.id}" data-open="{{ $slideOptions.open ? 'true' : 'false' }}">
+					<xf:include template="vbResponsiveSlider_sv_bbcode_slide" />
+				</li>
+			</xf:foreach>
+		</ul>
+	</xf:if>
+</div>
