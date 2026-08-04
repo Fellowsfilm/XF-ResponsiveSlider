@@ -89,12 +89,15 @@ class Manage extends AbstractController
 		unset($input['slide_id']);
 		$slide->bulkSet($input);
 
+		$sliderRepo = $this->getSliderRepo();
+		$oldImagePaths = [];
 		$upload = $this->request->getFile('slider_image', false, false);
 		if ($upload)
 		{
+			$oldImagePaths = $sliderRepo->getSlideImagePaths($slide);
 			try
 			{
-				$this->getSliderRepo()->saveImageFromUpload($slide, $upload);
+				$sliderRepo->saveImageFromUpload($slide, $upload);
 			}
 			catch (\RuntimeException $e)
 			{
@@ -107,7 +110,23 @@ class Manage extends AbstractController
 			return $this->error('Upload an image before saving this slide.');
 		}
 
-		$slide->save();
+		try
+		{
+			$slide->save();
+		}
+		catch (\Throwable $e)
+		{
+			if ($upload)
+			{
+				$sliderRepo->deleteSlideImages($slide);
+			}
+			throw $e;
+		}
+
+		if ($upload && $oldImagePaths)
+		{
+			$sliderRepo->deleteImagePaths($oldImagePaths);
+		}
 
 		return $this->redirect($this->buildLink('tools/responsive-slider'), 'Slider saved.');
 	}
@@ -136,8 +155,10 @@ class Manage extends AbstractController
 		$this->assertPostOnly();
 
 		$slide = $this->assertSlideExists($this->filter('slide_id', 'uint'));
-		$this->getSliderRepo()->deleteSlideImages($slide);
+		$sliderRepo = $this->getSliderRepo();
+		$imagePaths = $sliderRepo->getSlideImagePaths($slide);
 		$slide->delete();
+		$sliderRepo->deleteImagePaths($imagePaths);
 
 		return $this->redirect($this->buildLink('tools/responsive-slider'), 'Slider deleted.');
 	}

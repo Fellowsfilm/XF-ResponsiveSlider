@@ -13,8 +13,9 @@ A lightweight responsive slider for XenForo forums, with public slide management
 - Renders active multi-slide banners through a small dependency-free slider runtime with cacheable initialization, semantic controls, reduced-motion handling, and touch swipe support.
 - Displays a single slide without loading the slider JavaScript.
 - Supports slide titles, image alt text, link URLs, new-window links, display ordering, and active/disabled state.
-- Stores uploaded slide images in `data://pub-data/slider` with randomized filenames.
-- Generates optimized JPEG image variants at 640, 960, 1280, and 1920 pixels wide for responsive `srcset` output.
+- Preserves each uploaded source image while its slide remains in rotation, using randomized filenames under `data://pub-data/slider`.
+- Generates responsive JPEG, WebP, and AVIF variants at up to 640, 960, 1280, 1920, 2560, and 3200 pixels wide without upscaling.
+- Serves AVIF first, WebP second, and JPEG last through browser-native `<picture>` selection. The default perceptual-quality targets are AVIF 80, WebP 88, and JPEG 85 with 4:4:4 chroma.
 - Provides a public management page at `tools/responsive-slider` for admins and users with the `Manage responsive slider` permission.
 - Allows optional custom HTML/CSS injection through `vbResponsiveSlider_extra` and `vbResponsiveSlider_extra.less`.
 
@@ -58,6 +59,8 @@ tools/responsive-slider
 ```
 
 Each slide requires an uploaded image before it can be saved. If image alt text is left blank, the slide title is used as the fallback alt text.
+
+Modern variants are generated when the server image stack supports their encoders. JPEG is always required as the compatibility fallback. Existing images keep working after upgrade; upload a replacement to compile the preserved original and multi-format variant set.
 
 The same page includes slider height controls. Fixed mode uses the configured pixel height. Average mode calculates the slider aspect ratio from active slide image dimensions and falls back to the fixed height when no active dimensions are available.
 
