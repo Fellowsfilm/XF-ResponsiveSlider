@@ -3,6 +3,7 @@
 namespace VersoBit\ResponsiveSlider\Repository;
 
 use VersoBit\ResponsiveSlider\Entity\Slide;
+use VersoBit\ResponsiveSlider\Service\ImageCompiler;
 use XF\Http\Upload;
 use XF\Mvc\Entity\Repository;
 use XF\Util\File;
@@ -10,7 +11,8 @@ use XF\Util\File;
 class Slider extends Repository
 {
 	const CDN_PATH = 'pub-data/slider';
-	const VARIANT_WIDTHS = [640, 960, 1280, 1920];
+	const VARIANT_WIDTHS = [640, 960, 1280, 1920, 2560, 3200];
+	const VARIANT_FORMATS = ['jpeg', 'webp', 'avif'];
 	const HEIGHT_MODE_FIXED = 'fixed';
 	const HEIGHT_MODE_AVERAGE = 'average';
 	const DEFAULT_FIXED_HEIGHT = 450;
@@ -42,12 +44,17 @@ class Slider extends Repository
 		return $slide->image_url;
 	}
 
-	public function getSlideSrcset(Slide $slide): string
+	public function getSlideSrcset(Slide $slide, string $mime = 'image/jpeg'): string
 	{
 		$srcset = [];
 		foreach ($slide->image_variants AS $variant)
 		{
-			if (empty($variant['path']) || empty($variant['width']))
+			if (
+				empty($variant['path'])
+				|| empty($variant['width'])
+				|| !empty($variant['original'])
+				|| ($variant['mime'] ?? 'image/jpeg') !== $mime
+			)
 			{
 				continue;
 			}
@@ -60,7 +67,7 @@ class Slider extends Repository
 
 	public function getSlideSizes(): string
 	{
-		return '(max-width: 700px) 100vw, (max-width: 1200px) 75vw, 900px';
+		return '(max-width: 1200px) 100vw, 1200px';
 	}
 
 	public function getHeightSettings(): array
@@ -151,57 +158,89 @@ class Slider extends Repository
 			throw new \RuntimeException('Uploaded file is not a valid image.');
 		}
 
-		$this->deleteSlideImages($slide);
-
 		$baseName = $this->getRandomBaseName();
 		$variants = [];
 		$largest = null;
-		$seenWidths = [];
+		$newPaths = [];
+		$compiler = new ImageCompiler();
+		$imageInfo = @getimagesize($sourceFile);
+		$original = $this->getOriginalImageMetadata($sourceFile, $imageInfo ?: []);
 
-		foreach (self::VARIANT_WIDTHS AS $width)
+		try
 		{
-			$tempFile = $this->makeJpegVariant($sourceFile, $width, $variantWidth, $variantHeight);
-			if (!$tempFile)
-			{
-				continue;
-			}
-
-			if (isset($seenWidths[$variantWidth]))
-			{
-				@unlink($tempFile);
-				continue;
-			}
-			$seenWidths[$variantWidth] = true;
-
-			$targetPath = self::CDN_PATH . '/' . $baseName . '-' . $variantWidth . '.jpg';
-			File::copyFileToAbstractedPath($tempFile, 'data://' . $targetPath);
-
-			$variant = [
-				'path' => $targetPath,
-				'width' => $variantWidth,
-				'height' => $variantHeight,
-				'size' => filesize($tempFile) ?: 0,
-				'mime' => 'image/jpeg'
+			$originalPath = self::CDN_PATH . '/' . $baseName . '-original.' . $original['extension'];
+			$newPaths[] = $originalPath;
+			File::copyFileToAbstractedPath($sourceFile, 'data://' . $originalPath);
+			$variants[] = [
+				'path' => $originalPath,
+				'width' => $original['width'],
+				'height' => $original['height'],
+				'size' => filesize($sourceFile) ?: 0,
+				'mime' => $original['mime'],
+				'original' => true
 			];
 
-			$variants[] = $variant;
-			$largest = $variant;
+			foreach (self::VARIANT_FORMATS AS $format)
+			{
+				$seenWidths = [];
+				$config = ImageCompiler::getFormatConfig($format);
+				if (!$config || !$compiler->isFormatSupported($format))
+				{
+					continue;
+				}
 
-			@unlink($tempFile);
+				foreach (self::VARIANT_WIDTHS AS $width)
+				{
+					$variant = $compiler->makeVariant($sourceFile, $width, $format);
+					if (!$variant)
+					{
+						continue;
+					}
+
+					if (isset($seenWidths[$variant['width']]))
+					{
+						@unlink($variant['temp_path']);
+						continue;
+					}
+					$seenWidths[$variant['width']] = true;
+
+					$targetPath = self::CDN_PATH . '/' . $baseName . '-' . $variant['width'] . '.' . $config['extension'];
+					$newPaths[] = $targetPath;
+					try
+					{
+						File::copyFileToAbstractedPath($variant['temp_path'], 'data://' . $targetPath);
+					}
+					finally
+					{
+						@unlink($variant['temp_path']);
+					}
+
+					$storedVariant = [
+						'path' => $targetPath,
+						'width' => $variant['width'],
+						'height' => $variant['height'],
+						'size' => $variant['size'],
+						'mime' => $variant['mime']
+					];
+					$variants[] = $storedVariant;
+
+					if ($format === 'jpeg')
+					{
+						$largest = $storedVariant;
+					}
+				}
+			}
+		}
+		catch (\Throwable $e)
+		{
+			$this->deleteImagePaths($newPaths);
+			throw new \RuntimeException('Unable to compile the uploaded image.');
 		}
 
 		if (!$largest)
 		{
-			$targetPath = self::CDN_PATH . '/' . $baseName . '.jpg';
-			File::copyFileToAbstractedPath($sourceFile, 'data://' . $targetPath);
-			$largest = [
-				'path' => $targetPath,
-				'width' => $image->getWidth(),
-				'height' => $image->getHeight(),
-				'size' => filesize($sourceFile) ?: 0,
-				'mime' => 'image/jpeg'
-			];
-			$variants[] = $largest;
+			$this->deleteImagePaths($newPaths);
+			throw new \RuntimeException('Unable to generate the required JPEG fallback.');
 		}
 
 		$slide->image_path = $largest['path'];
@@ -214,6 +253,11 @@ class Slider extends Repository
 	}
 
 	public function deleteSlideImages(Slide $slide): void
+	{
+		$this->deleteImagePaths($this->getSlideImagePaths($slide));
+	}
+
+	public function getSlideImagePaths(Slide $slide): array
 	{
 		$paths = [];
 		if ($slide->image_path)
@@ -229,6 +273,11 @@ class Slider extends Repository
 			}
 		}
 
+		return array_values(array_unique($paths));
+	}
+
+	public function deleteImagePaths(array $paths): void
+	{
 		foreach (array_unique($paths) AS $path)
 		{
 			try
@@ -239,26 +288,36 @@ class Slider extends Repository
 		}
 	}
 
-	protected function makeJpegVariant(string $sourceFile, int $targetWidth, ?int &$variantWidth = null, ?int &$variantHeight = null): ?string
+	protected function getOriginalImageMetadata(string $sourceFile, array $imageInfo): array
 	{
-		$image = \XF::app()->imageManager()->imageFromFile($sourceFile);
-		if (!$image)
+		$type = $imageInfo[2] ?? null;
+		switch ($type)
 		{
-			return null;
+			case IMAGETYPE_GIF:
+				$extension = 'gif';
+				$mime = 'image/gif';
+				break;
+
+			case IMAGETYPE_PNG:
+				$extension = 'png';
+				$mime = 'image/png';
+				break;
+
+			case IMAGETYPE_JPEG:
+				$extension = 'jpg';
+				$mime = 'image/jpeg';
+				break;
+
+			default:
+				throw new \RuntimeException('Uploaded file is not a supported image type.');
 		}
 
-		$image->resizeWidth($targetWidth, false);
-		$variantWidth = $image->getWidth();
-		$variantHeight = $image->getHeight();
-
-		$tempFile = File::getTempFile();
-		if (!$image->save($tempFile, IMAGETYPE_JPEG, 82))
-		{
-			@unlink($tempFile);
-			return null;
-		}
-
-		return $tempFile;
+		return [
+			'extension' => $extension,
+			'mime' => $mime,
+			'width' => intval($imageInfo[0] ?? 0),
+			'height' => intval($imageInfo[1] ?? 0)
+		];
 	}
 
 	protected function getRandomBaseName(): string

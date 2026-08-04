@@ -1,8 +1,18 @@
 <picture class="vbRespSlider-picture">
-	<xf:if is="$sliderRepo.getSlideSrcset($slide)">
+	<xf:if is="$sliderRepo.getSlideSrcset($slide, 'image/avif')">
+		<source type="image/avif"
+			srcset="{$sliderRepo.getSlideSrcset($slide, 'image/avif')}"
+			sizes="{$sliderRepo.getSlideSizes()}" />
+	</xf:if>
+	<xf:if is="$sliderRepo.getSlideSrcset($slide, 'image/webp')">
+		<source type="image/webp"
+			srcset="{$sliderRepo.getSlideSrcset($slide, 'image/webp')}"
+			sizes="{$sliderRepo.getSlideSizes()}" />
+	</xf:if>
+	<xf:if is="$sliderRepo.getSlideSrcset($slide, 'image/jpeg')">
 		<img class="vbRespSlider-image"
 			src="{$sliderRepo.getSlideImageUrl($slide)}"
-			srcset="{$sliderRepo.getSlideSrcset($slide)}"
+			srcset="{$sliderRepo.getSlideSrcset($slide, 'image/jpeg')}"
 			sizes="{$sliderRepo.getSlideSizes()}"
 			alt="{{ $slide.alt_text ?: $slide.title }}"
 			loading="{{ $slideCount == 1 ? 'eager' : 'lazy' }}"
