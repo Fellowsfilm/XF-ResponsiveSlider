@@ -152,8 +152,9 @@ class Slider extends Repository
 
 	public function saveImageFromFile(Slide $slide, string $sourceFile): void
 	{
-		$image = \XF::app()->imageManager()->imageFromFile($sourceFile);
-		if (!$image)
+		$compiler = new ImageCompiler();
+		$original = $compiler->inspectSource($sourceFile);
+		if (!$original)
 		{
 			throw new \RuntimeException('Uploaded file is not a valid image.');
 		}
@@ -162,15 +163,11 @@ class Slider extends Repository
 		$variants = [];
 		$largest = null;
 		$newPaths = [];
-		$compiler = new ImageCompiler();
-		$imageInfo = @getimagesize($sourceFile);
-		$original = $this->getOriginalImageMetadata($sourceFile, $imageInfo ?: []);
-
 		try
 		{
 			$originalPath = self::CDN_PATH . '/' . $baseName . '-original.' . $original['extension'];
 			$newPaths[] = $originalPath;
-			File::copyFileToAbstractedPath($sourceFile, 'data://' . $originalPath);
+			$this->storeImageFile($sourceFile, $originalPath, $original['mime']);
 			$variants[] = [
 				'path' => $originalPath,
 				'width' => $original['width'],
@@ -208,7 +205,7 @@ class Slider extends Repository
 					$newPaths[] = $targetPath;
 					try
 					{
-						File::copyFileToAbstractedPath($variant['temp_path'], 'data://' . $targetPath);
+						$this->storeImageFile($variant['temp_path'], $targetPath, $variant['mime']);
 					}
 					finally
 					{
@@ -288,36 +285,17 @@ class Slider extends Repository
 		}
 	}
 
-	protected function getOriginalImageMetadata(string $sourceFile, array $imageInfo): array
+	protected function storeImageFile(string $sourceFile, string $targetPath, string $mime): void
 	{
-		$type = $imageInfo[2] ?? null;
-		switch ($type)
+		$copied = File::copyFileToAbstractedPath(
+			$sourceFile,
+			'data://' . $targetPath,
+			['ContentType' => $mime]
+		);
+		if (!$copied)
 		{
-			case IMAGETYPE_GIF:
-				$extension = 'gif';
-				$mime = 'image/gif';
-				break;
-
-			case IMAGETYPE_PNG:
-				$extension = 'png';
-				$mime = 'image/png';
-				break;
-
-			case IMAGETYPE_JPEG:
-				$extension = 'jpg';
-				$mime = 'image/jpeg';
-				break;
-
-			default:
-				throw new \RuntimeException('Uploaded file is not a supported image type.');
+			throw new \RuntimeException('Unable to store the compiled image.');
 		}
-
-		return [
-			'extension' => $extension,
-			'mime' => $mime,
-			'width' => intval($imageInfo[0] ?? 0),
-			'height' => intval($imageInfo[1] ?? 0)
-		];
 	}
 
 	protected function getRandomBaseName(): string

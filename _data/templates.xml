@@ -672,7 +672,7 @@
 	</xf:if>
 </div>
 ]]></template>
-  <template type="public" title="vb_responsive_slider_manage" version_id="10010000" version_string="1.1.0"><![CDATA[<xf:title>Responsive slider</xf:title>
+  <template type="public" title="vb_responsive_slider_manage" version_id="10010100" version_string="1.1.1"><![CDATA[<xf:title>Responsive slider</xf:title>
 <xf:css src="vbResponsiveSliderManage.less" />
 
 <xf:form action="{{ link('tools/responsive-slider/height') }}" class="block">
@@ -765,9 +765,9 @@
 			<xf:textboxrow name="link_url" value="{$editSlide.link_url}" maxlength="500"
 				label="Link URL" />
 
-			<xf:uploadrow name="slider_image" accept=".gif,.jpeg,.jpg,.jpe,.png"
+			<xf:uploadrow name="slider_image" accept=".gif,.jpeg,.jpg,.jpe,.png,.webp,.avif"
 				label="Upload image"
-				explain="The original is preserved while the slide is in rotation. Supported servers also compile visually lossless AVIF and WebP variants plus a high-quality JPEG fallback for responsive desktop and mobile delivery." />
+				explain="Upload GIF, JPEG, PNG, WebP, or AVIF. The original is preserved while the slide is in rotation. Supported servers also compile visually lossless AVIF and WebP variants plus a high-quality JPEG fallback for responsive desktop and mobile delivery." />
 
 			<xf:numberboxrow name="display_order" value="{$editSlide.display_order}" min="0"
 				label="Display order" />

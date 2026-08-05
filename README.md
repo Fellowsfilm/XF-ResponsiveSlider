@@ -14,6 +14,7 @@ A lightweight responsive slider for XenForo forums, with public slide management
 - Displays a single slide without loading the slider JavaScript.
 - Supports slide titles, image alt text, link URLs, new-window links, display ordering, and active/disabled state.
 - Preserves each uploaded source image while its slide remains in rotation, using randomized filenames under `data://pub-data/slider`.
+- Accepts genuine GIF, JPEG, PNG, WebP, and AVIF source uploads when the configured image stack can decode them.
 - Generates responsive JPEG, WebP, and AVIF variants at up to 640, 960, 1280, 1920, 2560, and 3200 pixels wide without upscaling.
 - Serves AVIF first, WebP second, and JPEG last through browser-native `<picture>` selection. The default perceptual-quality targets are AVIF 80, WebP 88, and JPEG 85 with 4:4:4 chroma.
 - Provides a public management page at `tools/responsive-slider` for admins and users with the `Manage responsive slider` permission.
@@ -58,7 +59,7 @@ Manage slides from:
 tools/responsive-slider
 ```
 
-Each slide requires an uploaded image before it can be saved. If image alt text is left blank, the slide title is used as the fallback alt text.
+Each slide requires a genuine GIF, JPEG, PNG, WebP, or AVIF upload before it can be saved. If image alt text is left blank, the slide title is used as the fallback alt text.
 
 Modern variants are generated when the server image stack supports their encoders. JPEG is always required as the compatibility fallback. Existing images keep working after upgrade; upload a replacement to compile the preserved original and multi-format variant set.
 
