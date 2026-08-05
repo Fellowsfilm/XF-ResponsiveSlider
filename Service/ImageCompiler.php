@@ -14,6 +14,72 @@ class ImageCompiler
 		'avif' => ['extension' => 'avif', 'mime' => 'image/avif', 'quality' => self::AVIF_QUALITY]
 	];
 
+	public function inspectSource(string $sourceFile): ?array
+	{
+		$imageInfo = @getimagesize($sourceFile);
+		$type = $imageInfo[2] ?? null;
+		$format = null;
+
+		if ($type === IMAGETYPE_GIF)
+		{
+			$format = ['extension' => 'gif', 'mime' => 'image/gif'];
+		}
+		else if ($type === IMAGETYPE_JPEG)
+		{
+			$format = ['extension' => 'jpg', 'mime' => 'image/jpeg'];
+		}
+		else if ($type === IMAGETYPE_PNG)
+		{
+			$format = ['extension' => 'png', 'mime' => 'image/png'];
+		}
+		else if (defined('IMAGETYPE_WEBP') && $type === IMAGETYPE_WEBP)
+		{
+			$format = ['extension' => 'webp', 'mime' => 'image/webp'];
+		}
+		else if (defined('IMAGETYPE_AVIF') && $type === IMAGETYPE_AVIF)
+		{
+			$format = ['extension' => 'avif', 'mime' => 'image/avif'];
+		}
+
+		if (!$format)
+		{
+			$modernFormat = $this->detectModernSourceFormat($sourceFile);
+			if ($modernFormat === 'webp')
+			{
+				$format = ['extension' => 'webp', 'mime' => 'image/webp'];
+			}
+			else if ($modernFormat === 'avif')
+			{
+				$format = ['extension' => 'avif', 'mime' => 'image/avif'];
+			}
+		}
+
+		if (!$format)
+		{
+			return null;
+		}
+
+		$width = intval($imageInfo[0] ?? 0);
+		$height = intval($imageInfo[1] ?? 0);
+		if ($width < 1 || $height < 1)
+		{
+			$dimensions = $this->readSourceDimensions($sourceFile);
+			if (!$dimensions)
+			{
+				return null;
+			}
+			$width = $dimensions[0];
+			$height = $dimensions[1];
+		}
+
+		return [
+			'extension' => $format['extension'],
+			'mime' => $format['mime'],
+			'width' => $width,
+			'height' => $height
+		];
+	}
+
 	public function isFormatSupported(string $format): bool
 	{
 		if (!isset(self::FORMAT_CONFIG[$format]))
@@ -93,6 +159,83 @@ class ImageCompiler
 	public static function getFormatConfig(string $format): ?array
 	{
 		return self::FORMAT_CONFIG[$format] ?? null;
+	}
+
+	protected function detectModernSourceFormat(string $sourceFile): ?string
+	{
+		$handle = @fopen($sourceFile, 'rb');
+		if (!$handle)
+		{
+			return null;
+		}
+
+		$header = fread($handle, 128);
+		fclose($handle);
+		if (strlen($header) >= 12 && substr($header, 0, 4) === 'RIFF' && substr($header, 8, 4) === 'WEBP')
+		{
+			return 'webp';
+		}
+
+		if (strlen($header) >= 16 && substr($header, 4, 4) === 'ftyp')
+		{
+			$brands = substr($header, 8, 4) . substr($header, 16);
+			for ($offset = 0, $length = strlen($brands); $offset + 4 <= $length; $offset += 4)
+			{
+				$brand = substr($brands, $offset, 4);
+				if ($brand === 'avif' || $brand === 'avis')
+				{
+					return 'avif';
+				}
+			}
+		}
+
+		return null;
+	}
+
+	protected function readSourceDimensions(string $sourceFile): ?array
+	{
+		if (class_exists('Imagick'))
+		{
+			$image = null;
+			try
+			{
+				$image = new \Imagick($sourceFile);
+				$image->setFirstIterator();
+				$width = intval($image->getImageWidth());
+				$height = intval($image->getImageHeight());
+				if ($width > 0 && $height > 0)
+				{
+					return [$width, $height];
+				}
+			}
+			catch (\Throwable $e) {}
+			finally
+			{
+				if ($image instanceof \Imagick)
+				{
+					$image->clear();
+					$image->destroy();
+				}
+			}
+		}
+
+		if (function_exists('imagecreatefromstring'))
+		{
+			$data = @file_get_contents($sourceFile);
+			$image = $data !== false ? @imagecreatefromstring($data) : false;
+			if ($image)
+			{
+				$width = imagesx($image);
+				$height = imagesy($image);
+				imagedestroy($image);
+				if ($width > 0 && $height > 0)
+				{
+					return [$width, $height];
+				}
+			}
+		}
+
+		return null;
 	}
 
 	protected function makeImagickVariant(string $sourceFile, int $targetWidth, string $format): ?array

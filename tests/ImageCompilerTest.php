@@ -71,6 +71,10 @@ $transparentFixture = getTempTestPath('-alpha.png');
 createTransparentFixture($transparentFixture);
 $orientedFixture = getTempTestPath('-orient.jpg');
 file_put_contents($orientedFixture, base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAABAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD50ooor8MP9Uz/2Q=='));
+$invalidAvif = getTempTestPath('-invalid.avif');
+file_put_contents($invalidAvif, "\x00\x00\x00\x18ftypavif\x00\x00\x00\x00avif");
+$invalidWebp = getTempTestPath('-invalid.webp');
+file_put_contents($invalidWebp, "RIFF\x10\x00\x00\x00WEBPnot-an-image");
 $generated = [];
 
 try
@@ -91,6 +95,12 @@ try
 		assertTrue($variant['mime'] === ImageCompiler::getFormatConfig($format)['mime'], "{$format} MIME metadata is wrong.");
 		assertTrue($variant['size'] > 0, "{$format} variant is empty.");
 		assertTrue(getimagesize($variant['temp_path']) !== false, "{$format} output is not decodable.");
+
+		$sourceInfo = $compiler->inspectSource($variant['temp_path']);
+		assertTrue($sourceInfo !== null, "{$format} was not accepted as a genuine source image.");
+		assertTrue($sourceInfo['mime'] === ImageCompiler::getFormatConfig($format)['mime'], "{$format} source MIME was not detected.");
+		assertTrue($sourceInfo['extension'] === ImageCompiler::getFormatConfig($format)['extension'], "{$format} source extension was not normalized.");
+		assertTrue($sourceInfo['width'] === 960 && $sourceInfo['height'] === 540, "{$format} source dimensions were not detected.");
 	}
 
 	$small = $compiler->makeVariant($fixture, 3200, 'jpeg');
@@ -99,6 +109,8 @@ try
 	assertTrue($small['width'] === 1600 && $small['height'] === 900, 'Source was unexpectedly upscaled.');
 
 	assertTrue($compiler->makeVariant($fixture, 960, 'unsupported') === null, 'Unsupported format did not fail closed.');
+	assertTrue($compiler->inspectSource($invalidAvif) === null, 'Invalid AVIF-shaped data was accepted as a source image.');
+	assertTrue($compiler->inspectSource($invalidWebp) === null, 'Invalid WebP-shaped data was accepted as a source image.');
 
 	foreach (['webp', 'avif'] AS $format)
 	{
@@ -132,6 +144,8 @@ finally
 	@unlink($fixture);
 	@unlink($transparentFixture);
 	@unlink($orientedFixture);
+	@unlink($invalidAvif);
+	@unlink($invalidWebp);
 	foreach ($generated AS $path)
 	{
 		@unlink($path);
