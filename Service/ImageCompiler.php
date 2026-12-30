@@ -139,6 +139,11 @@ class ImageCompiler
 		}
 
 		$imageInfo = @getimagesize($variant['temp_path']);
+		// Before PHP 8.2, getimagesize() can identify AVIF without its dimensions.
+		if (PHP_VERSION_ID < 80200 && $format === 'avif' && (empty($imageInfo[0]) || empty($imageInfo[1])))
+		{
+			$imageInfo = $this->readSourceDimensions($variant['temp_path']);
+		}
 		if (!$imageInfo || empty($imageInfo[0]) || empty($imageInfo[1]))
 		{
 			@unlink($variant['temp_path']);
