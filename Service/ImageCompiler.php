@@ -232,7 +232,6 @@ class ImageCompiler
 			{
 				$width = imagesx($image);
 				$height = imagesy($image);
-				imagedestroy($image);
 				if ($width > 0 && $height > 0)
 				{
 					return [$width, $height];
@@ -383,11 +382,10 @@ class ImageCompiler
 			$sourceWidth,
 			$sourceHeight
 		);
-		imagedestroy($source);
+		unset($source);
 
 		if (!$copied)
 		{
-			imagedestroy($image);
 			return null;
 		}
 
@@ -414,7 +412,6 @@ class ImageCompiler
 				break;
 		}
 
-		imagedestroy($image);
 		if (!$success)
 		{
 			@unlink($tempFile);
@@ -484,7 +481,6 @@ class ImageCompiler
 			return $image;
 		}
 
-		imagedestroy($image);
 		return $rotated;
 	}
 
