@@ -44,7 +44,6 @@ function createFixture($path)
 	imagefilledrectangle($image, 130, 180, 1470, 720, $white);
 	imagestring($image, 5, 180, 230, 'Responsive slider image quality fixture', $black);
 	imagepng($image, $path, 6);
-	imagedestroy($image);
 }
 
 function createTransparentFixture($path)
@@ -57,7 +56,6 @@ function createTransparentFixture($path)
 	$red = imagecolorallocatealpha($image, 255, 0, 0, 0);
 	imagefilledellipse($image, 200, 100, 180, 180, $red);
 	imagepng($image, $path, 6);
-	imagedestroy($image);
 }
 
 $compiler = new ImageCompiler();
@@ -124,7 +122,7 @@ try
 		$generated[] = $variant['temp_path'];
 		$decoded = imagecreatefromstring(file_get_contents($variant['temp_path']));
 		$alpha = (imagecolorat($decoded, 0, 0) >> 24) & 0x7F;
-		imagedestroy($decoded);
+		unset($decoded);
 		assertTrue($alpha > 100, "{$format} did not preserve transparent pixels.");
 	}
 
